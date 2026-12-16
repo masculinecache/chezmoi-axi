@@ -30,4 +30,12 @@ jobs:
         run: ./tests/run.sh
 
       - name: Packaging check (dry-run publish, no registry access)
-        run: npm publish --dry-run
+        # Tolerate the "already published" refusal so CI stays green between releases.
+        run: |
+          if ! out=$(npm publish --dry-run 2>&1); then
+            echo "$out"
+            echo "$out" | grep -q "cannot publish over the previously published" || exit 1
+            echo "version already published; packaging check passed"
+          else
+            echo "$out"
+          fi
